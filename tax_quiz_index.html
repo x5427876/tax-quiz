@@ -1,0 +1,224 @@
+
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>納稅者權利保護官問答遊戲</title>
+  <style>
+    body{font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial; background:#f7fafc; color:#111827; margin:0; padding:20px;}
+    .container{max-width:780px;margin:20px auto;background:white;padding:20px;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.08);}
+    h1{margin:0 0 8px;font-size:20px}
+    .qbox{margin-top:18px;padding:16px;border-radius:8px;background:#f1f5f9;}
+    .options{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+    button.opt{padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;background:white;cursor:pointer;text-align:left;}
+    button.opt.correct{background:#ecfdf5;border-color:#86efac;}
+    button.opt.wrong{background:#fff1f2;border-color:#fca5a5;}
+    .controls{display:flex;gap:8px; margin-top:12px;}
+    .controls button{padding:8px 12px;border-radius:8px;border:0;background:#2563eb;color:white;cursor:pointer;}
+    .controls button.secondary{background:#6b7280;}
+    .score{margin-top:12px;font-weight:600;}
+    .prize{margin-top:18px;padding:14px;border-radius:8px;background:#fff7ed;border:1px solid #ffedd5;}
+    .hidden{display:none;}
+    .center{display:flex;align-items:center;justify-content:center;}
+    .wheel{width:220px;height:220px;border-radius:50%;border:8px solid #111827;display:flex;align-items:center;justify-content:center;margin:12px auto;background:conic-gradient(#fde68a 0 25%, #fca5a5 25% 50%, #bbf7d0 50% 75%, #c7d2fe 75% 100%);position:relative;}
+    .pointer{width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:18px solid #111827;position:absolute;top:-18px;}
+    small.note{display:block;color:#6b7280;margin-top:8px;}
+    footer{margin-top:18px;font-size:13px;color:#6b7280;text-align:center;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎮 納稅者權利保護官問答遊戲</h1>
+    <p>請從選項中選出正確答案。全部答對就可以參加抽獎（純娛樂顯示結果）。</p>
+    <div id="quiz"></div>
+    <div class="score" id="scoreArea">答對題數：0 / 5</div>
+    <div class="controls">
+      <button id="prevBtn" class="secondary">上一題</button>
+      <button id="nextBtn">下一題</button>
+      <button id="restartBtn" class="secondary">重新開始</button>
+    </div>
+
+    <div id="prizeSection" class="hidden">
+      <div class="prize">
+        <h3>🎁 恭喜全部答對！可抽獎一次（純娛樂顯示）</h3>
+        <div class="center">
+          <div class="wheel" id="wheel">
+            <div class="pointer"></div>
+            <div id="wheelLabel" style="font-weight:700;text-align:center;">按下抽獎</div>
+          </div>
+        </div>
+        <div class="center">
+          <button id="spinBtn">抽獎一次</button>
+        </div>
+        <div id="prizeResult" style="margin-top:12px;font-weight:700;"></div>
+        <small class="note">獎項為隨機顯示：牙刷(3)、濕紙巾(3)、精美小毛巾(3)、保冷袋(1)。</small>
+      </div>
+    </div>
+
+    <footer>此為純娛樂互動頁面，抽獎僅顯示結果，不會紀錄或寄送實體獎項。</footer>
+  </div>
+
+<script>
+const quizData = [
+  {
+    q: 'Q1：制定納稅者權利保護法之目的為何？',
+    options: [
+      '保障賦稅人權，維護基本生存權，實現公平課稅，嚴守程序正義。',
+      '主要為增加稅收以充實國庫。',
+      '僅為規範稅務人員之工作程序。'
+    ],
+    answer: 0
+  },
+  {
+    q: 'Q2：納稅者權利保護法之立法目的及保護對象為何？',
+    options: [
+      '立法目的：保障國家稅收，保護對象：稅務人員。',
+      '立法目的：落實憲法保障之生存權、工作權、財產權，實現課稅公平，貫徹正當法律程序；保護對象：所有依法負有納稅義務之納稅者。',
+      '立法目的：提高關務效率，保護對象：進出口業者。'
+    ],
+    answer: 1
+  },
+  {
+    q: 'Q3：納稅者權利保護法制定重點為何？ (單選)',
+    options: [
+      '1.基本生活所需費用不得課稅 2.落實正當法律程序 3.公平合理課稅 4.設置納保組織 5.強化救濟保障 6.主動公開資訊。',
+      '主要是取消所有稅收減免。',
+      '僅規範申報程序細節。'
+    ],
+    answer: 0
+  },
+  {
+    q: 'Q4：納稅者權利保護官可協助納稅者哪些事項？',
+    options: [
+      '協助爭議溝通與協調、受理申訴或陳情、提供行政救濟相關諮詢與協助。',
+      '代為裁決案件結果並強制執行。',
+      '僅提供稅務申報表格下載。'
+    ],
+    answer: 0
+  },
+  {
+    q: 'Q5：為何要填寫納稅者權利保護案件滿意度調查表？',
+    options: [
+      '因為可以換取折扣券。',
+      '積極鼓勵填寫讓機關了解不滿意原因，研擬改進措施，以提供更好的服務，使制度更加完善。',
+      '為了記錄個人所得數據。'
+    ],
+    answer: 1
+  }
+];
+
+let current = 0;
+let correctCount = 0;
+let answers = Array(quizData.length).fill(null);
+
+function renderQuestion() {
+  const q = quizData[current];
+  const container = document.getElementById('quiz');
+  container.innerHTML = '';
+  const box = document.createElement('div');
+  box.className = 'qbox';
+  const qtitle = document.createElement('div');
+  qtitle.innerHTML = '<strong>題目 ' + (current+1) + '：</strong> ' + q.q;
+  box.appendChild(qtitle);
+
+  const opts = document.createElement('div');
+  opts.className = 'options';
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.textContent = opt;
+    btn.onclick = () => selectOption(idx, btn);
+    opts.appendChild(btn);
+  });
+  box.appendChild(opts);
+  container.appendChild(box);
+
+  document.getElementById('scoreArea').textContent = '答對題數：' + correctCount + ' / ' + quizData.length;
+  // hide prize section until all correct
+  document.getElementById('prizeSection').classList.add('hidden');
+}
+
+function selectOption(idx, btn) {
+  // disable options after selection for this question
+  const optionButtons = document.querySelectorAll('.opt');
+  optionButtons.forEach(b => b.disabled = true);
+
+  const q = quizData[current];
+  const isCorrect = idx === q.answer;
+  // mark selected button
+  if (isCorrect) {
+    btn.classList.add('correct');
+    if (answers[current] !== true) {
+      correctCount++;
+      answers[current] = true;
+    }
+  } else {
+    btn.classList.add('wrong');
+    // show correct one
+    optionButtons.forEach((b, i) => {
+      if (i === q.answer) b.classList.add('correct');
+    });
+    if (answers[current] !== true) {
+      answers[current] = false;
+    }
+  }
+  document.getElementById('scoreArea').textContent = '答對題數：' + correctCount + ' / ' + quizData.length;
+
+  // if all questions answered and all correct, show prize section (enable spinner)
+  if (answers.every(a => a !== null) && correctCount === quizData.length) {
+    document.getElementById('prizeSection').classList.remove('hidden');
+  }
+}
+
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if (current > 0) {
+    current--;
+    renderQuestion();
+  }
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if (current < quizData.length - 1) {
+    current++;
+    renderQuestion();
+  }
+});
+document.getElementById('restartBtn').addEventListener('click', () => {
+  current = 0; correctCount = 0; answers = Array(quizData.length).fill(null);
+  document.getElementById('prizeSection').classList.add('hidden');
+  renderQuestion();
+});
+
+// prize logic
+const prizes = [
+  '牙刷 (共3份，純展示)',
+  '濕紙巾 (共3份，純展示)',
+  '精美小毛巾 (共3份，純展示)',
+  '保冷袋 (共1份，純展示)'
+];
+
+document.getElementById('spinBtn').addEventListener('click', () => {
+  const wheel = document.getElementById('wheel');
+  const label = document.getElementById('wheelLabel');
+  const result = document.getElementById('prizeResult');
+  // simple random pick
+  const idx = Math.floor(Math.random() * prizes.length);
+  // animate rotation
+  const angle = 360 * 4 + idx * (360/prizes.length) + Math.floor(Math.random()*30);
+  wheel.style.transition = 'transform 3s cubic-bezier(.17,.67,.83,.67)';
+  wheel.style.transform = 'rotate(' + angle + 'deg)';
+  label.textContent = '抽獎中...';
+  result.textContent = '';
+  document.getElementById('spinBtn').disabled = true;
+  setTimeout(() => {
+    label.textContent = '結果';
+    result.textContent = '您抽到：' + prizes[idx];
+    document.getElementById('spinBtn').disabled = false;
+  }, 3200);
+});
+
+// initial render
+renderQuestion();
+</script>
+</body>
+</html>
